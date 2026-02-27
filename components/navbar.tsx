@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button"
 
 const navLinks = [
   { label: "Events", href: "#events" },
-  { label: "Athletes", href: "#athletes" },
   { label: "Scores", href: "#scores" },
+  { label: "Schedule", href: "#schedule" },
+  { label: "Athletes", href: "#athletes" },
   { label: "News", href: "#news" },
-  { label: "Watch", href: "#watch" },
 ]
 
 export function Navbar() {
