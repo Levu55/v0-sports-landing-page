@@ -1,51 +1,32 @@
 "use client"
 
+import useSWR from "swr"
 import { ChevronRight, Trophy, TrendingUp, Target } from "lucide-react"
+import { staticAthletes } from "@/lib/static-data"
 
-const athletes = [
-  {
-    name: "Marcus Rivera",
-    sport: "Basketball",
-    stat: "32.4 PPG",
-    ranking: "#1",
-    icon: Trophy,
-    color: "bg-primary/15 text-primary",
-  },
-  {
-    name: "Elena Voss",
-    sport: "Tennis",
-    stat: "89% Win Rate",
-    ranking: "#2",
-    icon: Target,
-    color: "bg-primary/15 text-primary",
-  },
-  {
-    name: "James Okafor",
-    sport: "Football",
-    stat: "28 Goals",
-    ranking: "#3",
-    icon: TrendingUp,
-    color: "bg-primary/15 text-primary",
-  },
-  {
-    name: "Kai Tanaka",
-    sport: "Swimming",
-    stat: "3 World Records",
-    ranking: "#4",
-    icon: Trophy,
-    color: "bg-primary/15 text-primary",
-  },
-  {
-    name: "Sofia Chen",
-    sport: "Track & Field",
-    stat: "10.49s 100m",
-    ranking: "#5",
-    icon: TrendingUp,
-    color: "bg-primary/15 text-primary",
-  },
-]
+interface Athlete {
+  name: string
+  sport: string
+  stat: string
+  ranking: string
+  iconType: string
+}
+
+const iconMap: Record<string, typeof Trophy> = {
+  trophy: Trophy,
+  target: Target,
+  trending: TrendingUp,
+}
+
+const fetcher = (url: string) => fetch(url).then((res) => res.json())
 
 export function AthletesSection() {
+  const { data: athletes } = useSWR<Athlete[]>("/api/athletes", fetcher, {
+    fallbackData: staticAthletes,
+  })
+
+  const list = athletes ?? staticAthletes
+
   return (
     <section id="athletes" className="py-20 lg:py-28 bg-secondary/30">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
@@ -70,8 +51,8 @@ export function AthletesSection() {
 
         {/* Athletes List */}
         <div className="flex flex-col gap-3">
-          {athletes.map((athlete) => {
-            const Icon = athlete.icon
+          {list.map((athlete) => {
+            const Icon = iconMap[athlete.iconType] ?? Trophy
             return (
               <a
                 key={athlete.name}
@@ -87,7 +68,7 @@ export function AthletesSection() {
                 </span>
 
                 {/* Icon */}
-                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${athlete.color}`}>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
                   <Icon className="h-5 w-5" />
                 </div>
 
@@ -99,10 +80,7 @@ export function AthletesSection() {
 
                 {/* Stat */}
                 <div className="hidden text-right sm:block">
-                  <p
-                    className="text-lg font-black text-foreground"
-                    style={{ fontFamily: "var(--font-heading)" }}
-                  >
+                  <p className="text-lg font-black text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
                     {athlete.stat}
                   </p>
                 </div>

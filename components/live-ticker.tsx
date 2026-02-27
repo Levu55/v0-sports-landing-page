@@ -1,20 +1,29 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import useSWR from "swr"
+import { staticTickerScores } from "@/lib/static-data"
 
-const scores = [
-  { sport: "NBA", team1: "Lakers", score1: 112, team2: "Celtics", score2: 108, status: "Final" },
-  { sport: "NFL", team1: "Chiefs", score1: 31, team2: "Eagles", score2: 28, status: "Q4 2:05" },
-  { sport: "EPL", team1: "Arsenal", score1: 3, team2: "Chelsea", score2: 1, status: "FT" },
-  { sport: "MLB", team1: "Yankees", score1: 5, team2: "Red Sox", score2: 4, status: "7th" },
-  { sport: "NHL", team1: "Rangers", score1: 4, team2: "Bruins", score2: 2, status: "3rd" },
-  { sport: "ATP", team1: "Djokovic", score1: 2, team2: "Nadal", score2: 1, status: "Live" },
-  { sport: "NBA", team1: "Warriors", score1: 98, team2: "Bucks", score2: 101, status: "Q3 8:30" },
-  { sport: "EPL", team1: "Man City", score1: 2, team2: "Liverpool", score2: 2, status: "HT" },
-]
+interface TickerScore {
+  sport: string
+  team1: string
+  score1: number
+  team2: string
+  score2: number
+  status: string
+}
+
+const fetcher = (url: string) => fetch(url).then((res) => res.json())
 
 export function LiveTicker() {
   const scrollRef = useRef<HTMLDivElement>(null)
+
+  const { data: scores } = useSWR<TickerScore[]>("/api/ticker", fetcher, {
+    fallbackData: staticTickerScores,
+    refreshInterval: 15000,
+  })
+
+  const list = scores ?? staticTickerScores
 
   useEffect(() => {
     const el = scrollRef.current
@@ -41,11 +50,8 @@ export function LiveTicker() {
         className="flex overflow-hidden whitespace-nowrap"
         aria-label="Live scores ticker"
       >
-        {[...scores, ...scores].map((game, i) => (
-          <div
-            key={i}
-            className="flex shrink-0 items-center gap-4 border-r border-border px-6 py-3"
-          >
+        {[...list, ...list].map((game, i) => (
+          <div key={i} className="flex shrink-0 items-center gap-4 border-r border-border px-6 py-3">
             <span className="rounded bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-primary">
               {game.sport}
             </span>
@@ -60,11 +66,13 @@ export function LiveTicker() {
               </span>
               <span className="font-semibold text-foreground">{game.team2}</span>
             </div>
-            <span className={`text-[10px] font-bold uppercase tracking-wider ${
-              game.status === "Live" || game.status.startsWith("Q") || game.status === "HT"
-                ? "text-primary"
-                : "text-muted-foreground"
-            }`}>
+            <span
+              className={`text-[10px] font-bold uppercase tracking-wider ${
+                game.status === "Live" || game.status.startsWith("Q") || game.status === "HT"
+                  ? "text-primary"
+                  : "text-muted-foreground"
+              }`}
+            >
               {game.status}
             </span>
           </div>

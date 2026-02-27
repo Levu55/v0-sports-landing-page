@@ -1,51 +1,27 @@
-import { Badge } from "@/components/ui/badge"
+"use client"
 
-const liveMatches = [
-  {
-    league: "NBA",
-    team1: { name: "Lakers", score: 112 },
-    team2: { name: "Celtics", score: 108 },
-    time: "Final",
-    isLive: false,
-  },
-  {
-    league: "NFL",
-    team1: { name: "Chiefs", score: 31 },
-    team2: { name: "Eagles", score: 28 },
-    time: "Q4 2:05",
-    isLive: true,
-  },
-  {
-    league: "EPL",
-    team1: { name: "Arsenal", score: 3 },
-    team2: { name: "Chelsea", score: 1 },
-    time: "78'",
-    isLive: true,
-  },
-  {
-    league: "MLB",
-    team1: { name: "Yankees", score: 5 },
-    team2: { name: "Red Sox", score: 4 },
-    time: "7th Inning",
-    isLive: true,
-  },
-  {
-    league: "NHL",
-    team1: { name: "Rangers", score: 4 },
-    team2: { name: "Bruins", score: 2 },
-    time: "3rd Period",
-    isLive: true,
-  },
-  {
-    league: "ATP",
-    team1: { name: "Djokovic", score: 2 },
-    team2: { name: "Nadal", score: 1 },
-    time: "3rd Set",
-    isLive: true,
-  },
-]
+import useSWR from "swr"
+import { Badge } from "@/components/ui/badge"
+import { staticScores } from "@/lib/static-data"
+
+interface Match {
+  league: string
+  team1: { name: string; score: number }
+  team2: { name: string; score: number }
+  time: string
+  isLive: boolean
+}
+
+const fetcher = (url: string) => fetch(url).then((res) => res.json())
 
 export function ScoresSection() {
+  const { data: liveMatches } = useSWR<Match[]>("/api/scores", fetcher, {
+    fallbackData: staticScores,
+    refreshInterval: 30000,
+  })
+
+  const matches = liveMatches ?? staticScores
+
   return (
     <section id="scores" className="py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
@@ -64,7 +40,7 @@ export function ScoresSection() {
 
         {/* Scores Grid */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {liveMatches.map((match, i) => (
+          {matches.map((match, i) => (
             <div
               key={i}
               className="group rounded-xl border border-border bg-card p-5 transition-all hover:border-primary/40"
@@ -81,7 +57,9 @@ export function ScoresSection() {
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
                     </span>
                   )}
-                  <span className={`text-xs font-bold uppercase tracking-wider ${match.isLive ? "text-primary" : "text-muted-foreground"}`}>
+                  <span
+                    className={`text-xs font-bold uppercase tracking-wider ${match.isLive ? "text-primary" : "text-muted-foreground"}`}
+                  >
                     {match.time}
                   </span>
                 </div>
